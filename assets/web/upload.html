@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>LocalSend 信创离线版 — 网页上传</title>
+<style>
+  :root { --primary:#00897B; --primary-d:#00695C; --soft:#E0F2F1; --bg:#F4F9F8; --card:#FFF; --text:#102A27; --muted:#5A7370; --border:#D4E6E3; --danger:#D32F2F; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei","Noto Sans CJK SC",sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:20px 16px; display:flex; justify-content:center; }
+  .wrap { width:100%; max-width:520px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:14px; }
+  .head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .badge { width:44px; height:44px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; flex-shrink:0; }
+  h1 { font-size:19px; line-height:1.3; }
+  .sub { font-size:13px; color:var(--muted); margin-top:2px; }
+  .drop { border:2px dashed var(--primary); background:var(--soft); border-radius:12px; padding:26px 16px; text-align:center; cursor:pointer; }
+  .drop p { font-size:15px; font-weight:600; color:var(--primary-d); }
+  .drop small { display:block; margin-top:6px; font-size:12px; color:var(--muted); }
+  input[type=file] { display:none; }
+  .row { display:flex; gap:8px; margin-top:12px; }
+  input[type=text], input[type=password] { flex:1; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:14px; outline:none; }
+  input:focus { border-color:var(--primary); }
+  .btn { border:none; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:600; cursor:pointer; background:var(--primary); color:#fff; }
+  .btn:active { background:var(--primary-d); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn-soft { background:var(--soft); color:var(--primary-d); }
+  .item { padding:10px 0; border-bottom:1px solid var(--border); }
+  .item:last-child { border-bottom:none; }
+  .item-top { display:flex; justify-content:space-between; gap:8px; font-size:13px; margin-bottom:6px; word-break:break-all; }
+  .bar { height:7px; background:var(--soft); border-radius:99px; overflow:hidden; }
+  .bar > div { height:100%; width:0%; background:var(--primary); transition:width .12s linear; }
+  .msg { font-size:13px; margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--soft); color:var(--primary-d); display:none; }
+  .msg.err { background:#FDECEC; color:var(--danger); }
+  .foot { text-align:center; font-size:12px; color:var(--muted); margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div class="badge">↑</div>
+      <div>
+        <h1 id="alias">正在连接接收端...</h1>
+        <div class="sub">LocalSend 局域网网页上传（纯离线直传）</div>
+      </div>
+    </div>
+    <label class="drop" for="picker">
+      <p>点击选择文件（支持多选）</p>
+      <small>大文件将直接流式上传，不占用浏览器额外内存</small>
+      <input id="picker" type="file" multiple>
+    </label>
+    <div class="row">
+      <input id="pin" type="password" placeholder="如接收端启用了 PIN 码请在此输入（可选）">
+      <button id="sendBtn" class="btn" disabled>开始上传</button>
+    </div>
+    <div id="status" class="msg"></div>
+  </div>
+  <div id="listCard" class="card" style="display:none;">
+    <div id="list"></div>
+  </div>
+  <div class="foot">LocalSend 信创离线版 · 局域网直连 · 零外网依赖</div>
+</div>
+<script>
+const picker = document.getElementById('picker');
+const sendBtn = document.getElementById('sendBtn');
+const pinEl = document.getElementById('pin');
+const listCard = document.getElementById('listCard');
+const listEl = document.getElementById('list');
+const statusEl = document.getElementById('status');
+let selectedFiles = [];
+
+function fmtBytes(b) {
+  if (b >= 1073741824) return (b/1073741824).toFixed(2) + ' GB';
+  if (b >= 1048576) return (b/1048576).toFixed(2) + ' MB';
+  if (b >= 1024) return (b/1024).toFixed(1) + ' KB';
+  return b + ' B';
+}
+function showMsg(txt, isErr) {
+  statusEl.textContent = txt;
+  statusEl.className = isErr ? 'msg err' : 'msg';
+  statusEl.style.display = 'block';
+}
+
+fetch('/api/localsend/v2/info').then(r => r.json()).then(info => {
+  document.getElementById('alias').textContent = '发送到：' + (info.alias || 'LocalSend');
+}).catch(() => {
+  document.getElementById('alias').textContent = 'LocalSend 接收端';
+});
+
+picker.addEventListener('change', () => {
+  selectedFiles = Array.from(picker.files || []);
+  sendBtn.disabled = selectedFiles.length === 0;
+  listEl.innerHTML = '';
+  if (selectedFiles.length === 0) { listCard.style.display = 'none'; return; }
+  listCard.style.display = 'block';
+  selectedFiles.forEach((f, idx) => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `<div class="item-top"><span>${f.name}</span><span id="st-${idx}">${fmtBytes(f.size)}</span></div><div class="bar"><div id="bar-${idx}"></div></div>`;
+    listEl.appendChild(div);
+  });
+});
+
+function uploadOne(url, file, idx) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) {
+        const pct = Math.min(100, Math.round(e.loaded * 100 / e.total));
+        document.getElementById('bar-' + idx).style.width = pct + '%';
+        document.getElementById('st-' + idx).textContent = pct + '%';
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        document.getElementById('bar-' + idx).style.width = '100%';
+        document.getElementById('st-' + idx).textContent = '已完成';
+        resolve();
+      } else {
+        reject(new Error('HTTP ' + xhr.status + ' ' + xhr.responseText));
+      }
+    };
+    xhr.onerror = () => reject(new Error('网络中断'));
+    xhr.send(file);
+  });
+}
+
+sendBtn.addEventListener('click', async () => {
+  if (selectedFiles.length === 0) return;
+  sendBtn.disabled = true;
+  showMsg('正在等待接收端确认...', false);
+  const filesMap = {};
+  selectedFiles.forEach((f, idx) => {
+    const id = 'web-' + idx;
+    filesMap[id] = { id, fileName: f.name, size: f.size, fileType: f.type || 'application/octet-stream' };
+  });
+  const payload = {
+    info: { alias: '手机浏览器', version: '2.2', deviceModel: 'Web', deviceType: 'web', fingerprint: 'web-client', port: 0, protocol: location.protocol.replace(':',''), download: false },
+    files: filesMap
+  };
+  const pin = pinEl.value.trim();
+  const prepUrl = '/api/localsend/v2/prepare-upload' + (pin ? ('?pin=' + encodeURIComponent(pin)) : '');
+  try {
+    const res = await fetch(prepUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    if (res.status === 401) { showMsg('PIN 码错误或未填写', true); sendBtn.disabled = false; return; }
+    if (res.status === 403) { showMsg('接收端拒绝了本次请求', true); sendBtn.disabled = false; return; }
+    if (res.status === 409) { showMsg('接收端正忙，请稍后重试', true); sendBtn.disabled = false; return; }
+    if (!res.ok) { showMsg('请求失败：HTTP ' + res.status, true); sendBtn.disabled = false; return; }
+    const data = await res.json();
+    showMsg('对方已同意，正在流式上传...', false);
+    for (let i = 0; i < selectedFiles.length; i++) {
+      const fid = 'web-' + i;
+      const tok = data.files[fid];
+      if (!tok) { document.getElementById('st-' + i).textContent = '已跳过'; continue; }
+      const upUrl = `/api/localsend/v2/upload?sessionId=${encodeURIComponent(data.sessionId)}&fileId=${encodeURIComponent(fid)}&token=${encodeURIComponent(tok)}`;
+      await uploadOne(upUrl, selectedFiles[i], i);
+    }
+    showMsg('全部文件上传完成！', false);
+  } catch (e) {
+    showMsg('上传失败：' + e.message, true);
+  } finally {
+    sendBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

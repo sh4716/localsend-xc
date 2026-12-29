@@ -1,0 +1,27 @@
+LocalSend 信创离线版 (localsend-xc)
+Copyright (c) 2026 localsend-xc contributors
+
+本产品为非官方社区第三方纯 Rust 零依赖桌面重构版本，基于上游开源项目 LocalSend
+（https://github.com/localsend/localsend）并遵循 Apache License, Version 2.0 发布。
+
+================================================================================
+上游致谢 (Upstream Attribution)
+================================================================================
+LocalSend 原项目由 Tien Do Nam (Tienisto) 及全体 LocalSend 开源社区贡献者开发维护：
+  - 官方仓库：https://github.com/localsend/localsend
+  - 许可协议：Apache License, Version 2.0（详见同目录 LICENSE 文件）
+
+================================================================================
+本仓库主要变更与重构说明 (Modifications)
+================================================================================
+1. 纯 Rust 原生桌面重构：
+   - 使用 Iced 0.14（tiny-skia 纯 CPU 软件渲染，无 OpenGL/Vulkan/Flutter/GTK/C++ 依赖）
+     重新实现与官方版风格一致的「接收 / 发送 / 设置」三页签界面及浅色/暗黑青绿主题。
+2. 零 OpenSSL 与信创低版本 GLIBC 适配：
+   - 协议层采用纯 Rust 实现 LocalSend Protocol v2.2（hyper + reqwest + rustls/ring +
+     rcgen），禁用 aws-lc-rs 与 OpenSSL，面向银河麒麟 V10（glibc 2.31）与统信 UOS 20
+     （glibc 2.28）执行 GLIBC <= 2.17 交叉编译与严格 ELF 审计。
+3. 离线增强与原创视觉资产：
+   - 内嵌纯离线零 CDN 网页扫码收发页与矢量 SVG 二维码；
+   - 所有应用图标与界面矢量图标均为独立原创绘制的青绿几何图形，未使用 LocalSend
+     官方商标 Logo 资产。

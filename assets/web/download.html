@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>LocalSend 信创离线版 — 网页下载</title>
+<style>
+  :root { --primary:#00897B; --primary-d:#00695C; --soft:#E0F2F1; --bg:#F4F9F8; --card:#FFF; --text:#102A27; --muted:#5A7370; --border:#D4E6E3; --danger:#D32F2F; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei","Noto Sans CJK SC",sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:20px 16px; display:flex; justify-content:center; }
+  .wrap { width:100%; max-width:520px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:14px; }
+  .head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .badge { width:44px; height:44px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; flex-shrink:0; }
+  h1 { font-size:19px; line-height:1.3; }
+  .sub { font-size:13px; color:var(--muted); margin-top:2px; }
+  .row { display:flex; gap:8px; margin-top:10px; }
+  input { flex:1; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:14px; outline:none; }
+  input:focus { border-color:var(--primary); }
+  .btn { border:none; border-radius:10px; padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer; background:var(--primary); color:#fff; text-decoration:none; display:inline-block; text-align:center; }
+  .btn:active { background:var(--primary-d); }
+  .item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .item:last-child { border-bottom:none; }
+  .fname { font-size:14px; font-weight:600; word-break:break-all; }
+  .fmeta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .msg { font-size:13px; margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--soft); color:var(--primary-d); display:none; }
+  .msg.err { background:#FDECEC; color:var(--danger); }
+  .foot { text-align:center; font-size:12px; color:var(--muted); margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div class="badge">↓</div>
+      <div>
+        <h1 id="alias">正在获取分享文件...</h1>
+        <div class="sub">LocalSend 局域网网页下载（纯离线直传）</div>
+      </div>
+    </div>
+    <div id="pinBox" class="row" style="display:none;">
+      <input id="pin" type="password" placeholder="请输入分享端 PIN 码">
+      <button id="pinBtn" class="btn">解锁列表</button>
+    </div>
+    <div id="status" class="msg"></div>
+  </div>
+  <div id="listCard" class="card" style="display:none;">
+    <div id="list"></div>
+  </div>
+  <div class="foot">LocalSend 信创离线版 · 局域网直连 · 零外网依赖</div>
+</div>
+<script>
+const statusEl = document.getElementById('status');
+const listCard = document.getElementById('listCard');
+const listEl = document.getElementById('list');
+const pinBox = document.getElementById('pinBox');
+const pinEl = document.getElementById('pin');
+
+function fmtBytes(b) {
+  if (b >= 1073741824) return (b/1073741824).toFixed(2) + ' GB';
+  if (b >= 1048576) return (b/1048576).toFixed(2) + ' MB';
+  if (b >= 1024) return (b/1024).toFixed(1) + ' KB';
+  return b + ' B';
+}
+function showMsg(txt, isErr) {
+  statusEl.textContent = txt;
+  statusEl.className = isErr ? 'msg err' : 'msg';
+  statusEl.style.display = 'block';
+}
+
+async function loadFiles(pin) {
+  const url = '/api/localsend/v2/prepare-download' + (pin ? ('?pin=' + encodeURIComponent(pin)) : '');
+  try {
+    const res = await fetch(url, { method:'POST' });
+    if (res.status === 401) {
+      pinBox.style.display = 'flex';
+      showMsg('分享端启用了 PIN 码保护，请输入 PIN 码后解锁。', true);
+      return;
+    }
+    if (!res.ok) { showMsg('当前未开启网页分享或获取失败 (HTTP ' + res.status + ')', true); return; }
+    pinBox.style.display = 'none';
+    statusEl.style.display = 'none';
+    const data = await res.json();
+    document.getElementById('alias').textContent = (data.info && data.info.alias ? data.info.alias : 'LocalSend') + ' 分享的文件';
+    const entries = Object.values(data.files || {});
+    if (entries.length === 0) { showMsg('分享列表为空', false); return; }
+    listEl.innerHTML = '';
+    listCard.style.display = 'block';
+    entries.forEach(f => {
+      const dl = `/api/localsend/v2/download?sessionId=${encodeURIComponent(data.sessionId)}&fileId=${encodeURIComponent(f.id)}`;
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `<div><div class="fname">${f.fileName}</div><div class="fmeta">${fmtBytes(f.size)}</div></div><a class="btn" href="${dl}">下载</a>`;
+      listEl.appendChild(div);
+    });
+  } catch (e) {
+    showMsg('连接失败：' + e.message, true);
+  }
+}
+
+document.getElementById('pinBtn').addEventListener('click', () => loadFiles(pinEl.value.trim()));
+loadFiles('');
+</script>
+</body>
+</html>
