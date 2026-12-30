@@ -491,7 +491,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         build_env = _build_env_with_zig()
         target_spec = f"{triple}.{args.glibc_target}"
-        cmd = ["cargo", "zigbuild", "--release", "--target", target_spec, "-j", "1"]
+        cmd = ["cargo", "zigbuild", "--release", "--target", target_spec]
+        if not os.environ.get("CI"):
+            cmd.extend(["-j", "1"])
         print(f"[BUILD] Running: {' '.join(cmd)}")
         subprocess.run(cmd, cwd=str(RUST_ROOT), env=build_env, check=True)
         bin_path = RUST_ROOT / "target" / triple / "release" / APP_NAME

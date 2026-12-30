@@ -23,7 +23,9 @@ def main() -> int:
     if "crt-static" not in existing_flags:
         env["RUSTFLAGS"] = f"{existing_flags} -C target-feature=+crt-static".strip()
 
-    cmd = ["cargo", "build", "--release", "-j", "1"]
+    cmd = ["cargo", "build", "--release"]
+    if not env.get("CI"):
+        cmd.extend(["-j", "1"])
     print(f"[WIN-BUILD] Running: {' '.join(cmd)} (RUSTFLAGS={env['RUSTFLAGS']})")
     subprocess.run(cmd, cwd=str(RUST_ROOT), env=env, check=True)
 

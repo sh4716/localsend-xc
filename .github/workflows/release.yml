@@ -1,0 +1,139 @@
+name: Build & Release LocalSend Rust
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows x86_64 (Static CRT)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run unit & integration tests
+        run: cargo test
+
+      - name: Build Windows Release (.zip)
+        run: python packaging/build_windows_release.py
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64
+          path: dist/localsend-xc-*-windows-x86_64.zip
+          if-no-files-found: error
+
+  build-linux:
+    name: Linux ${{ matrix.arch }} (GLIBC <= 2.17)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, x86_64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain & target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch }}-unknown-linux-gnu
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-${{ matrix.arch }}
+
+      - name: Install Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.0
+
+      - name: Install cargo-zigbuild
+        uses: taiki-e/install-action@cargo-zigbuild
+
+      - name: Build, ELF-audit (GLIBC <= 2.17), and package (.deb & .tar.gz)
+        run: python3 packaging/build_rust_linux.py --arch ${{ matrix.arch }} --glibc-target 2.17 --max-glibc 2.17
+
+      - name: Upload Linux ${{ matrix.arch }} artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: |
+            dist/localsend-xc_*.deb
+            dist/localsend-xc-*-linux-*.tar.gz
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-assets
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          python3 - "$TAG" <<'PYEOF'
+          import sys
+          from pathlib import Path
+          tag = sys.argv[1]
+          sums = Path("release-assets/SHA256SUMS.txt").read_text(encoding="utf-8").strip()
+          notes = f"""## LocalSend Rust {tag}
+
+          非官方社区第三方纯 Rust 零依赖桌面重构版，基于 [LocalSend](https://github.com/localsend/localsend)（Apache-2.0），与官方手机/桌面端 v1.18 / v1.19（Protocol v2.2）协议互通。
+
+          ### 核心亮点
+          - **零依赖信创适配**：Linux ARM64 / x86_64 严格通过 GLIBC <= 2.17 ELF 审计，零 `libstdc++` / OpenSSL / OpenGL / Vulkan / GTK / `libdbus-1` / `libX11` / `libxcb`，离线 `dpkg -i` 零报错直装银河麒麟 V10（glibc 2.31）与统信 UOS 20（glibc 2.28），自动创建可信桌面快捷方式。
+          - **纯 CPU 软渲染 + 自动中文字体**：`iced 0.14` (`tiny-skia`) 避免老旧国产显卡黑屏闪退，1:1 复刻青绿（Teal）浅/暗双主题三页签界面。
+          - **全功能局域网快传**：UDP 组播 + 同网段并发扫描 + 手动 IP + 绑定网卡热重启、多层文件夹流式传输 + `.part` 原子落盘/取消清理、纯离线零 CDN 网页扫码收发与矢量二维码、自动保存三段策略、PIN 码防爆破、接收历史与防火墙诊断。
+          - **Windows 绿色单文件**：静态链接 CRT，免装运行库，隐藏控制台窗口，支持系统托盘。
+
+          ### SHA-256 校验值
+          ```text
+          {sums}
+          ```
+          """
+          import textwrap
+          Path("release_notes.md").write_text(textwrap.dedent(notes), encoding="utf-8")
+          PYEOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG — LocalSend Rust" --notes-file release_notes.md
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "$TAG — LocalSend Rust" --notes-file release_notes.md
+          fi
