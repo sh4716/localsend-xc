@@ -226,10 +226,10 @@ async fn test_https_text_preview_empty_file_and_large_streaming_transfer() {
         FileDto {
             id: "msg1".to_string(),
             file_name: "message.txt".to_string(),
-            size: "你好 LocalSend 信创版".len() as u64,
+            size: "你好 LocalSend Rust".len() as u64,
             file_type: "text/plain".to_string(),
             sha256: None,
-            preview: Some("你好 LocalSend 信创版".to_string()),
+            preview: Some("你好 LocalSend Rust".to_string()),
             metadata: None,
         },
     );
@@ -311,7 +311,7 @@ async fn test_https_text_preview_empty_file_and_large_streaming_transfer() {
         .unwrap();
     assert_eq!(text_res.status_code, 204);
     assert!(text_res.response.is_none());
-    assert_eq!(text_received_rx.await.unwrap(), "你好 LocalSend 信创版");
+    assert_eq!(text_received_rx.await.unwrap(), "你好 LocalSend Rust");
 
     // --- 子用例 C：0 字节空文件 + 12 MiB 大文件（带合法嵌套目录路径） ---
     let mut batch_files = HashMap::new();

@@ -2,7 +2,7 @@
 name = "localsend-xc"
 version = "1.0.0"
 edition = "2024"
-description = "LocalSend 信创离线版 — 纯 Rust 零依赖局域网快传桌面客户端（基于 LocalSend Apache-2.0）"
+description = "LocalSend Rust — 纯 Rust 零依赖跨平台局域网快传桌面客户端（基于 LocalSend Apache-2.0）"
 license = "Apache-2.0"
 
 [[bin]]

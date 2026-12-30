@@ -1,4 +1,4 @@
-# LocalSend 信创离线版 (`localsend-xc`)
+# LocalSend Rust (`localsend-xc`)
 
 > 非官方社区第三方纯 Rust 零依赖桌面重构版，基于 [LocalSend](https://github.com/localsend/localsend)（Apache-2.0），兼容官方手机/桌面端 LocalSend v1.18 / v1.19（Protocol v2.2）。
 

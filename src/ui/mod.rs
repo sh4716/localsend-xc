@@ -1,4 +1,4 @@
-//! LocalSend 信创离线版 Iced 0.14 主界面编排器（三页签、浅/暗青绿主题、热重启与 100ms 节流进度刷新）。
+//! LocalSend Rust Iced 0.14 主界面编排器（三页签、浅/暗青绿主题、热重启与 100ms 节流进度刷新）。
 
 pub mod icons;
 pub mod modals;
@@ -1274,7 +1274,7 @@ impl LocalSendApp {
                     icons::brand_emblem(p.primary_hex, soft_hex, 34.0),
                     column![
                         text("LocalSend").size(16),
-                        text("信创离线版").size(11).color(p.muted),
+                        text("Rust").size(11).color(p.muted),
                     ]
                     .spacing(1),
                 ]

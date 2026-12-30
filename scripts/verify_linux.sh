@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LocalSend 信创离线版 (localsend-xc) — Linux (银河麒麟 V10 / 统信 UOS 20) 自动化验收与联调诊断脚本
+# LocalSend Rust (localsend-xc) — Linux (银河麒麟 V10 / 统信 UOS 20) 自动化验收与联调诊断脚本
 # 用法：
 #   bash verify_linux.sh                       # 仅执行本机安装、ELF/动态库、防火墙、本机接口与组播自检
 #   bash verify_linux.sh <对端IP> [端口]       # 额外执行与 Windows / 手机官方版的跨端 TCP/HTTPS/register 连通性测试

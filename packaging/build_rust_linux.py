@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 APP_NAME = "localsend-xc"
-APP_DISPLAY_NAME = "LocalSend 信创离线版"
+APP_DISPLAY_NAME = "LocalSend Rust"
 APP_VERSION = "1.0.0"
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -383,7 +383,7 @@ def build_tar_and_deb(bin_path: Path, out_dir: Path, arch: str) -> Tuple[Path, P
         f"Priority: optional\n"
         f"Architecture: {deb_arch}\n"
         f"Installed-Size: {installed_kb}\n"
-        f"Maintainer: LocalSend Xinchuang Community <https://github.com/localsend/localsend>\n"
+        f"Maintainer: LocalSend Rust Community <https://github.com/localsend/localsend>\n"
         f"Description: {APP_DISPLAY_NAME} (纯 Rust 零依赖单文件版)\n"
         f" 非官方社区第三方纯 Rust 重构版（基于 LocalSend Apache-2.0）。\n"
         f" 纯 CPU 软件渲染、零 OpenSSL/GTK/C++ 依赖、GLIBC <= 2.17，兼容银河麒麟 V10 与统信 UOS 20。\n"
@@ -476,7 +476,7 @@ def _build_env_with_zig() -> Dict[str, str]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="构建 LocalSend 信创离线版 Linux 单文件包与 ELF <= 2.17 审计")
+    parser = argparse.ArgumentParser(description="构建 LocalSend Rust Linux 单文件包与 ELF <= 2.17 审计")
     parser.add_argument("--arch", default="aarch64", choices=["aarch64", "x86_64"])
     parser.add_argument("--binary", default="", help="已有 Linux ELF 路径（跳过编译）")
     parser.add_argument("--glibc-target", default="2.17")

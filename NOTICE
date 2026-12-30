@@ -1,4 +1,4 @@
-LocalSend 信创离线版 (localsend-xc)
+LocalSend Rust (localsend-xc)
 Copyright (c) 2026 localsend-xc contributors
 
 本产品为非官方社区第三方纯 Rust 零依赖桌面重构版本，基于上游开源项目 LocalSend

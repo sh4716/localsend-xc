@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=LocalSend Xinchuang
-Name[zh_CN]=LocalSend 信创离线版
+Name=LocalSend Rust
+Name[zh_CN]=LocalSend Rust
 Comment=Pure-Rust zero-dependency LAN file sharing client (LocalSend v2 compatible)
 Comment[zh_CN]=纯离线、零依赖局域网快传工具（兼容 LocalSend 手机/桌面版）
 Exec=/opt/localsend-xc/localsend-xc

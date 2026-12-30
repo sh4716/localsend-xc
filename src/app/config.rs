@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 pub const APP_NAME: &str = "localsend-xc";
-pub const APP_WINDOW_TITLE: &str = "LocalSend 信创离线版";
+pub const APP_WINDOW_TITLE: &str = "LocalSend Rust";
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]

@@ -207,7 +207,7 @@ pub fn view<'a>(app: &'a LocalSendApp, p: Palette) -> Element<'a, Message> {
     let about_card = container(
         column![
             text("关于").size(16),
-            text(format!("LocalSend 信创离线版  v{APP_VERSION}")).size(14),
+            text(format!("LocalSend Rust  v{APP_VERSION}")).size(14),
             text("非官方社区第三方 Rust 零依赖重构版，基于 LocalSend Apache-2.0。")
                 .size(13)
                 .color(p.primary),

@@ -109,7 +109,7 @@ fn init_windows_tray(tx: mpsc::UnboundedSender<TrayCommand>) -> TrayController {
     let _ = menu.append(&item_quit);
 
     let tray = match TrayIconBuilder::new()
-        .with_tooltip("LocalSend 信创离线版")
+        .with_tooltip("LocalSend Rust")
         .with_icon(icon)
         .with_menu(Box::new(menu))
         .build()
@@ -175,7 +175,7 @@ impl ksni::Tray for LinuxSniTray {
     }
 
     fn title(&self) -> String {
-        "LocalSend 信创离线版".to_string()
+        "LocalSend Rust".to_string()
     }
 
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
@@ -188,7 +188,7 @@ impl ksni::Tray for LinuxSniTray {
 
     fn tool_tip(&self) -> ksni::ToolTip {
         ksni::ToolTip {
-            title: "LocalSend 信创离线版".to_string(),
+            title: "LocalSend Rust".to_string(),
             description: "局域网快传服务运行中".to_string(),
             icon_name: String::new(),
             icon_pixmap: Vec::new(),

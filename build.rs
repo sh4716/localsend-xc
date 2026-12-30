@@ -47,13 +47,13 @@ fn main() {
              BEGIN\r\n\
                  BLOCK \"080404b0\"\r\n\
                  BEGIN\r\n\
-                     VALUE \"CompanyName\", \"LocalSend 信创开源社区\"\r\n\
-                     VALUE \"FileDescription\", \"LocalSend 信创离线版 - 纯 Rust 零依赖局域网快传\"\r\n\
+                     VALUE \"CompanyName\", \"LocalSend Rust Community\"\r\n\
+                     VALUE \"FileDescription\", \"LocalSend Rust - 纯 Rust 零依赖局域网快传\"\r\n\
                      VALUE \"FileVersion\", \"1.0.0.0\"\r\n\
                      VALUE \"InternalName\", \"localsend-xc\"\r\n\
                      VALUE \"LegalCopyright\", \"Apache-2.0 License (Based on LocalSend)\"\r\n\
                      VALUE \"OriginalFilename\", \"localsend-xc.exe\"\r\n\
-                     VALUE \"ProductName\", \"LocalSend 信创离线版\"\r\n\
+                     VALUE \"ProductName\", \"LocalSend Rust\"\r\n\
                      VALUE \"ProductVersion\", \"1.0.0\"\r\n\
                  END\r\n\
              END\r\n\

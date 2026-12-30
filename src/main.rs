@@ -1,4 +1,4 @@
-//! LocalSend 信创离线版 (`localsend-xc`) 程序入口。
+//! LocalSend Rust (`localsend-xc`) 程序入口。
 //! Debug 构建保留终端日志便于实机联调排障；Windows Release 构建自动隐藏控制台窗口。
 
 #![cfg_attr(
@@ -17,7 +17,7 @@ fn main() -> std::process::ExitCode {
 
     localsend_xc::protocol::crypto::install_crypto_provider();
     tracing::info!(
-        "启动 LocalSend 信创离线版 (localsend-xc) v{} [{}/{}]",
+        "启动 LocalSend Rust (localsend-xc) v{} [{}/{}]",
         env!("CARGO_PKG_VERSION"),
         std::env::consts::OS,
         std::env::consts::ARCH
